@@ -121,7 +121,6 @@ matcher, and
 - A pattern that ends in optional elements can lose a match: if the next item does not
   match them, `process_item` returns `None`.
 - Cloning a predicate element gives a predicate that never matches.
-- `MatcherError::InvalidPattern` is never returned by this library.
 
 ## License
 

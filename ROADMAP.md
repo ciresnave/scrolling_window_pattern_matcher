@@ -6,4 +6,5 @@
 3. Cloning a predicate element gives one that never matches (needs a shared function type; breaking).
 4. `window_size`, `max_retries`, `timeout_ms` and element `context` are stored but unused: implement or
    remove (removal is breaking). Extractors cannot see the matcher context.
-5. LICENSE-MIT names "cires" as copyright holder.
+5. `MatcherError::InvalidPattern` is never returned: remove it in the next breaking release.
+6. LICENSE-MIT names "cires" as copyright holder.
