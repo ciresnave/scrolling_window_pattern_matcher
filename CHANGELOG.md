@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Matcher::finish` returns a match still waiting for optional elements at the end of input.
+
+### Fixed
+
+- A match followed only by optional elements was lost when the next item did not match
+  them. It is now returned by that call.
+- An item that broke a partial match was not tried as the start of a new one, so `1, 2`
+  was missed in `1, 1, 2`. Both change which matches are reported.
+
 ### Changed
 
 - The README now describes what the library does, including its limits; its examples are

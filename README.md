@@ -40,11 +40,17 @@ set with `set_context(context)` and read with `context()`, which returns `Option
 - Each call to `process_item` returns `Ok(Some(value))` when a match completes and
   `Ok(None)` otherwise. After a match the matcher starts again at the first element.
 - Calling `process_item` with no pattern elements returns `MatcherError::NoPatterns`.
-- An item that does not match the next required element resets the matcher. That item is
-  **not** tried again as the start of a new match, so the pattern `1, 2` is not found in
-  `1, 1, 2`.
+- An item that does not match the next required element resets the matcher, and is then
+  tried once as the start of a new match, so the pattern `1, 2` is found in `1, 1, 2`.
+  Earlier items are not revisited, so the pattern `1, 1, 2` is not found in `1, 1, 1, 2`.
 - An element with `optional` set is skipped when the item does not match it, and the same
   item is then tried against the next element.
+- When only optional elements remain, the match waits for them. If an item matches none of
+  them, that call returns the waiting match (its last matched item), and the item is tried
+  as the start of a new match. At the end of the input, call `finish()` until it returns
+  `None` to collect a match that is still waiting.
+- One call returns at most one value. If an item produces a second one, a later call to
+  `process_item` or `finish` returns it; `process_items` returns all of them.
 
 ```rust
 use scrolling_window_pattern_matcher::{ElementSettings, Matcher, PatternElement};
@@ -103,7 +109,7 @@ assert_eq!(matcher.process_item(5)?, Some(10));
 
 ## State
 
-`reset()` discards the partial match and sets the item count back to zero. Pattern
+`reset()` discards the partial match and any waiting results, and sets the item count back to zero. Pattern
 elements, extractors and context are kept. `current_position()`, `total_processed()`,
 `pattern_count()`, `patterns()` and `is_matching()` report the current state.
 
@@ -118,8 +124,6 @@ matcher, and
 - `ElementSettings::max_retries`, `timeout_ms` and `context` are stored but not used.
 - The matcher's context (`set_context` / `context`) is stored for you; extractors do not
   receive it.
-- A pattern that ends in optional elements can lose a match: if the next item does not
-  match them, `process_item` returns `None`.
 - Cloning a predicate element gives a predicate that never matches.
 
 ## License

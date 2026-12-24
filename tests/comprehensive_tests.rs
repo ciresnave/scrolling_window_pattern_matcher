@@ -283,7 +283,7 @@ fn test_edge_case_empty_optional_only_pattern() {
 
     // When some match, pattern should complete
     assert_eq!(matcher.process_item(1).unwrap(), None); // Matches optional 1, position advances to 1
-    assert_eq!(matcher.process_item(3).unwrap(), None); // Doesn't match optional 2, but pattern completes -> None (no actual matches)
+    assert_eq!(matcher.process_item(3).unwrap(), Some(1)); // Skips optional 2: the waiting match is returned
 }
 
 #[test]

@@ -19,12 +19,30 @@ fn one_two() -> Matcher<i32, ()> {
 }
 
 #[test]
-fn mismatched_item_is_not_retried_as_a_new_start() {
+fn mismatched_item_is_retried_once_as_a_new_start() {
     let mut matcher = one_two();
-    assert_eq!(
-        matcher.process_items(vec![1, 1, 2]).unwrap(),
-        Vec::<i32>::new()
+    assert_eq!(matcher.process_items(vec![1, 1, 2]).unwrap(), vec![2]);
+
+    // Only the breaking item is retried, not earlier ones
+    let mut matcher = Matcher::<i32, ()>::with_patterns(
+        vec![
+            PatternElement::exact(1),
+            PatternElement::exact(1),
+            PatternElement::exact(2),
+        ],
+        10,
     );
+    assert!(matcher.process_items(vec![1, 1, 1, 2]).unwrap().is_empty());
+}
+
+#[test]
+fn an_item_nothing_matches_leaves_an_optional_start_idle() {
+    let mut matcher = Matcher::<i32, ()>::new(10);
+    matcher.add_pattern(PatternElement::exact_with_settings(1, settings(None, true)));
+    matcher.add_pattern(PatternElement::exact(2));
+
+    assert_eq!(matcher.process_item(9).unwrap(), None);
+    assert!(!matcher.is_matching());
 }
 
 #[test]
@@ -126,15 +144,62 @@ fn retries_and_timeout_are_not_used() {
 }
 
 #[test]
-fn optional_tail_loses_the_match() {
+fn optional_tail_match_is_returned_late_and_by_finish() {
     let mut matcher = Matcher::<i32, ()>::new(10);
     matcher.add_pattern(PatternElement::exact(1));
     matcher.add_pattern(PatternElement::exact_with_settings(2, settings(None, true)));
 
-    assert_eq!(
-        matcher.process_items(vec![1, 5]).unwrap(),
-        Vec::<i32>::new()
-    );
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    assert_eq!(matcher.process_item(5).unwrap(), Some(1));
+    assert_eq!(matcher.process_items(vec![1, 2]).unwrap(), vec![2]);
+    assert_eq!(matcher.finish(), None);
+
+    // The item that ends the match also starts the next one
+    assert_eq!(matcher.process_items(vec![1, 1]).unwrap(), vec![1]);
+    assert_eq!(matcher.finish(), Some(1));
+    assert_eq!(matcher.finish(), None);
+    assert!(!matcher.is_matching());
+
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    matcher.reset();
+    assert_eq!(matcher.finish(), None);
+
+    // Adding a required element withdraws the waiting match
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    matcher.add_pattern(PatternElement::exact(3));
+    assert_eq!(matcher.process_item(5).unwrap(), None);
+    assert_eq!(matcher.finish(), None);
+}
+
+#[test]
+fn a_second_result_from_one_item_is_queued() {
+    let mut matcher = Matcher::<i32, ()>::new(10);
+    matcher.register_extractor(1, |state| {
+        Ok(if state.total_processed == 1 {
+            ExtractorAction::Continue
+        } else {
+            assert_eq!(state.position, 0);
+            ExtractorAction::Extract(99)
+        })
+    });
+    matcher.add_pattern(PatternElement::exact_with_settings(
+        1,
+        settings(Some(1), false),
+    ));
+    matcher.add_pattern(PatternElement::exact_with_settings(2, settings(None, true)));
+
+    assert_eq!(matcher.process_items(vec![1, 1]).unwrap(), vec![1, 99]);
+
+    matcher.reset();
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    assert_eq!(matcher.process_item(1).unwrap(), Some(1));
+    assert_eq!(matcher.finish(), Some(99));
+
+    matcher.reset();
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    assert_eq!(matcher.process_item(1).unwrap(), Some(1));
+    matcher.reset();
+    assert_eq!(matcher.finish(), None);
 }
 
 #[test]

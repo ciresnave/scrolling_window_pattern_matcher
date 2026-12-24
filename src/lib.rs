@@ -70,7 +70,7 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::fmt;
 
 pub type ExtractorId = u32;
@@ -388,6 +388,10 @@ where
     window_size: usize,
     extractors: HashMap<ExtractorId, Extractor<T>>,
     context: Option<Context>,
+    /// A match that is complete unless a trailing optional element extends it.
+    pending: Option<T>,
+    /// Results not yet returned to the caller.
+    ready: VecDeque<T>,
 }
 
 impl<T, Context> Matcher<T, Context>
@@ -404,6 +408,8 @@ where
             window_size,
             extractors: HashMap::new(),
             context: None,
+            pending: None,
+            ready: VecDeque::new(),
         }
     }
 
@@ -416,6 +422,8 @@ where
             window_size,
             extractors: HashMap::new(),
             context: None,
+            pending: None,
+            ready: VecDeque::new(),
         }
     }
 
@@ -443,46 +451,72 @@ where
     }
 
     /// Process a single item and return any extracted data.
+    ///
+    /// A match whose remaining elements are all optional is returned by the call
+    /// whose item does not match them, or by [`Matcher::finish`].
     pub fn process_item(&mut self, item: T) -> Result<Option<T>, MatcherError> {
         if self.patterns.is_empty() {
             return Err(MatcherError::NoPatterns);
         }
 
         self.total_processed += 1;
+        self.advance(item)?;
+        Ok(self.ready.pop_front())
+    }
 
-        let state = MatchState {
-            current_item: item.clone(),
-            position: self.current_position,
-            total_processed: self.total_processed,
-        };
+    /// Call at the end of the input. Discards any partial match and returns a
+    /// match that was waiting for optional elements; call until it returns `None`.
+    pub fn finish(&mut self) -> Option<T> {
+        self.current_position = 0;
+        self.ready.extend(self.pending.take());
+        self.ready.pop_front()
+    }
+
+    fn advance(&mut self, item: T) -> Result<(), MatcherError> {
+        // An item that ends a partial match is tried once more from the start
+        let mut can_restart = self.current_position > 0;
+        // Where the matcher was waiting when this item arrived, for extractors
+        let mut position = self.current_position;
 
         loop {
             // Check if we're at the end of patterns
             if self.current_position >= self.patterns.len() {
-                self.current_position = 0;
                 // Only optional elements were left, and none matched this item
-                return Ok(None);
+                self.current_position = 0;
+                self.ready.extend(self.pending.take());
+                if std::mem::take(&mut can_restart) {
+                    position = 0;
+                    continue;
+                }
+                return Ok(());
             }
 
             let pattern = &self.patterns[self.current_position];
-            let matches = pattern.matches(&item)?;
 
-            if matches {
+            if pattern.matches(&item)? {
                 // Run any associated extractor before advancing position
                 let settings = pattern.settings();
                 if let Some(extractor_id) = settings.extractor_id {
                     if let Some(extractor) = self.extractors.get(&extractor_id) {
+                        let state = MatchState {
+                            current_item: item.clone(),
+                            position,
+                            total_processed: self.total_processed,
+                        };
                         match extractor(&state).map_err(MatcherError::ExtractorFailed)? {
                             ExtractorAction::Continue => {
                                 // Continue normal processing
                             }
                             ExtractorAction::Extract(data) => {
                                 self.current_position = 0;
-                                return Ok(Some(data));
+                                self.pending = None;
+                                self.ready.push_back(data);
+                                return Ok(());
                             }
                             ExtractorAction::Restart => {
                                 self.current_position = 0;
-                                return Ok(None);
+                                self.pending = None;
+                                return Ok(());
                             }
                         }
                     }
@@ -493,25 +527,29 @@ where
                 // Check if we've completed the pattern
                 if self.current_position >= self.patterns.len() {
                     self.current_position = 0;
-                    return Ok(Some(item));
-                }
-
-                // Pattern element matched, exit loop
-                break;
-            } else {
-                // No match, check if element is optional
-                let settings = pattern.settings();
-                if settings.optional {
-                    self.current_position += 1;
-                    // Continue loop to check next pattern element against same item
+                    self.pending = None;
+                    self.ready.push_back(item);
                 } else {
-                    self.current_position = 0;
-                    break;
+                    let complete = self.patterns[self.current_position..]
+                        .iter()
+                        .all(|p| p.settings().optional);
+                    self.pending = complete.then_some(item);
                 }
+                return Ok(());
+            }
+
+            if pattern.settings().optional {
+                // Continue loop to check next pattern element against same item
+                self.current_position += 1;
+            } else {
+                self.current_position = 0;
+                self.pending = None;
+                if !std::mem::take(&mut can_restart) {
+                    return Ok(());
+                }
+                position = 0;
             }
         }
-
-        Ok(None)
     }
 
     /// Process multiple items and return all extracted data.
@@ -522,6 +560,7 @@ where
                 results.push(extracted);
             }
         }
+        results.extend(self.ready.drain(..));
         Ok(results)
     }
 
@@ -529,6 +568,8 @@ where
     pub fn reset(&mut self) {
         self.current_position = 0;
         self.total_processed = 0;
+        self.pending = None;
+        self.ready.clear();
     }
 
     /// Get the current position in the pattern.
