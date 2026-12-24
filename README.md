@@ -24,6 +24,9 @@ assert_eq!(matcher.process_item(15)?, Some(15)); // complete: returns the last i
 # Ok::<(), scrolling_window_pattern_matcher::MatcherError>(())
 ```
 
+Every type named here is imported from the crate root. `MatcherError` and
+`ExtractorError` implement `std::error::Error`.
+
 The item type `T` must be `Clone + PartialEq + PartialOrd + Debug`. The context type
 must be `Clone + Debug`.
 
@@ -104,7 +107,9 @@ assert_eq!(matcher.process_item(5)?, Some(10));
 elements, extractors and context are kept. `current_position()`, `total_processed()`,
 `pattern_count()`, `patterns()` and `is_matching()` report the current state.
 
-`Matcher::with_patterns(elements, window_size)` builds a matcher from a list, and
+`patterns()` returns `&[PatternElement<T, Context>]`.
+`Matcher::with_patterns(elements, window_size)` takes a `Vec` of elements and returns the
+matcher, and
 `Matcher::default()` is an empty matcher with a window size of 10.
 
 ## Limits of this version
