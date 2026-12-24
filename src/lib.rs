@@ -1,6 +1,6 @@
 //! # Scrolling Window Pattern Matcher
 //!
-//! A high-performance, unified pattern matching library for Rust that processes streaming data
+//! A unified pattern matching library for Rust that processes streaming data
 //! with configurable window sizes and custom data extractors. This library provides a single
 //! `Matcher` type that handles both simple pattern matching and advanced stateful operations
 //! with optional context management.
@@ -13,7 +13,6 @@
 //! - **Extractor System** - Powerful extractors that can continue, extract, or restart pattern matching
 //! - **Optional Elements** - Flexible patterns with optional components
 //! - **Error Handling** - Comprehensive error types with proper propagation
-//! - **Memory Safe** - Zero-copy operations where possible with Rust's ownership guarantees
 //!
 //! ## Quick Start
 //!
@@ -65,6 +64,11 @@
 //!
 //! assert_eq!(matcher.process_item(5).unwrap(), Some(10)); // 5 * 2 = 10
 //! ```
+
+// Compiles and runs the README examples as part of `cargo test`.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
 
 use std::collections::HashMap;
 use std::fmt;

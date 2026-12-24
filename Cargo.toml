@@ -4,7 +4,6 @@ authors = ["Eric Evans <ciresnave@gmail.com>"]
 description = "A unified pattern matching library with optional context support and extractor-driven architecture for streaming data processing."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ciresnave/scrolling_window_pattern_matcher"
-homepage = "https://github.com/ciresnave/scrolling_window_pattern_matcher"
 documentation = "https://docs.rs/scrolling_window_pattern_matcher"
 keywords = ["pattern", "matching", "parsing", "text", "sequence"]
 categories = ["parsing", "text-processing", "algorithms"]
@@ -13,5 +12,3 @@ edition = "2021"
 rust-version = "1.85"
 
 [dependencies]
-log = "0.4.35"
-env_logger = "0.11.13"

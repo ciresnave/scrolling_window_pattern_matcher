@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The README now describes what the library does, including its limits; its examples are
+  compiled and run by `cargo test`.
+- Removed the unused `log` and `env_logger` dependencies and two documents that described
+  an API that does not exist.
+
 ## [4.0.0] - 2026-12-24 (allocated by pm-assist; BREAKING)
 
 ### Changed
