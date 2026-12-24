@@ -155,3 +155,43 @@ fn errors_elements_and_matcher_have_readable_output() {
 
     assert!(format!("{:?}", one_two()).starts_with("Matcher { pattern_count: 2"));
 }
+
+#[test]
+fn continue_on_the_last_element_returns_the_item() {
+    let mut matcher = Matcher::<i32, ()>::new(10);
+    matcher.register_extractor(1, |_| Ok(ExtractorAction::Continue));
+    matcher.add_pattern(PatternElement::exact_with_settings(
+        5,
+        settings(Some(1), false),
+    ));
+    assert_eq!(matcher.process_item(5).unwrap(), Some(5));
+}
+
+#[test]
+fn restart_discards_the_partial_match() {
+    let mut matcher = Matcher::<i32, ()>::new(10);
+    matcher.register_extractor(1, |_| Ok(ExtractorAction::Restart));
+    matcher.add_pattern(PatternElement::exact(1));
+    matcher.add_pattern(PatternElement::exact_with_settings(
+        2,
+        settings(Some(1), false),
+    ));
+    matcher.add_pattern(PatternElement::exact(3));
+
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    assert_eq!(matcher.current_position(), 1);
+    assert_eq!(matcher.process_item(2).unwrap(), None);
+    assert_eq!(matcher.current_position(), 0);
+    assert_eq!(matcher.process_item(3).unwrap(), None);
+}
+
+#[test]
+fn element_context_is_not_used() {
+    let with_context = ElementSettings::<u8> {
+        context: Some(7),
+        ..Default::default()
+    };
+    let mut matcher = Matcher::<i32, u8>::new(10);
+    matcher.add_pattern(PatternElement::exact_with_settings(1, with_context));
+    assert_eq!(matcher.process_item(1).unwrap(), Some(1));
+}
