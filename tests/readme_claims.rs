@@ -143,3 +143,15 @@ fn cloned_predicate_never_matches() {
     assert!(element.matches(&1).unwrap());
     assert!(!element.clone().matches(&1).unwrap());
 }
+
+#[test]
+fn errors_elements_and_matcher_have_readable_output() {
+    let error = MatcherError::ExtractorFailed(ExtractorError::ProcessingFailed("x".into()));
+    assert_eq!(error.to_string(), "Extractor failed: Processing failed: x");
+
+    let element = PatternElement::<i32, ()>::range(1, 2);
+    assert_eq!(element.to_string(), "Range(1..2)");
+    assert!(format!("{element:?}").starts_with("Range { min: 1, max: 2"));
+
+    assert!(format!("{:?}", one_two()).starts_with("Matcher { pattern_count: 2"));
+}
