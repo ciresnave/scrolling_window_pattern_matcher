@@ -452,22 +452,18 @@ where
             total_processed: self.total_processed,
         };
 
-        let mut had_any_match = false;
-
         loop {
             // Check if we're at the end of patterns
             if self.current_position >= self.patterns.len() {
                 self.current_position = 0;
-                // Only return the item if we had at least one actual match
-                return Ok(if had_any_match { Some(item) } else { None });
+                // Only optional elements were left, and none matched this item
+                return Ok(None);
             }
 
             let pattern = &self.patterns[self.current_position];
             let matches = pattern.matches(&item)?;
 
             if matches {
-                had_any_match = true;
-
                 // Run any associated extractor before advancing position
                 let settings = pattern.settings();
                 if let Some(extractor_id) = settings.extractor_id {
@@ -645,9 +641,11 @@ mod tests {
     fn test_exact_match_with_settings() {
         let mut matcher = Matcher::<i32, TestContext>::new(5);
 
-        let mut settings = ElementSettings::default();
-        settings.optional = false;
-        settings.max_retries = 2;
+        let settings = ElementSettings {
+            optional: false,
+            max_retries: 2,
+            ..Default::default()
+        };
 
         matcher.add_pattern(PatternElement::exact_with_settings(42, settings));
 
@@ -668,8 +666,10 @@ mod tests {
     fn test_predicate_with_settings() {
         let mut matcher = Matcher::<i32, TestContext>::new(5);
 
-        let mut settings = ElementSettings::default();
-        settings.timeout_ms = Some(1000);
+        let settings = ElementSettings {
+            timeout_ms: Some(1000),
+            ..Default::default()
+        };
 
         matcher.add_pattern(PatternElement::predicate_with_settings(
             |x| *x % 2 == 0,
@@ -694,8 +694,10 @@ mod tests {
     fn test_range_with_settings() {
         let mut matcher = Matcher::<i32, TestContext>::new(5);
 
-        let mut settings = ElementSettings::default();
-        settings.optional = true;
+        let settings = ElementSettings {
+            optional: true,
+            ..Default::default()
+        };
 
         matcher.add_pattern(PatternElement::range_with_settings(10, 20, settings));
 
@@ -718,8 +720,10 @@ mod tests {
             }
         });
 
-        let mut settings = ElementSettings::default();
-        settings.extractor_id = Some(1);
+        let settings = ElementSettings {
+            extractor_id: Some(1),
+            ..Default::default()
+        };
         matcher.add_pattern(PatternElement::exact_with_settings(15, settings));
 
         assert_eq!(matcher.process_item(15).unwrap(), Some(30));
@@ -731,8 +735,10 @@ mod tests {
 
         matcher.register_extractor(1, |_state| Ok(ExtractorAction::Continue));
 
-        let mut settings = ElementSettings::default();
-        settings.extractor_id = Some(1);
+        let settings = ElementSettings {
+            extractor_id: Some(1),
+            ..Default::default()
+        };
         matcher.add_pattern(PatternElement::exact_with_settings(5, settings));
         matcher.add_pattern(PatternElement::exact(10));
 
@@ -746,8 +752,10 @@ mod tests {
 
         matcher.register_extractor(1, |_state| Ok(ExtractorAction::Restart));
 
-        let mut settings = ElementSettings::default();
-        settings.extractor_id = Some(1);
+        let settings = ElementSettings {
+            extractor_id: Some(1),
+            ..Default::default()
+        };
         matcher.add_pattern(PatternElement::exact_with_settings(5, settings));
         matcher.add_pattern(PatternElement::exact(10));
 
@@ -763,8 +771,10 @@ mod tests {
             Ok(ExtractorAction::Extract(state.current_item * 2))
         });
 
-        let mut settings1 = ElementSettings::default();
-        settings1.extractor_id = Some(1);
+        let settings1 = ElementSettings {
+            extractor_id: Some(1),
+            ..Default::default()
+        };
         matcher1.add_pattern(PatternElement::exact_with_settings(10, settings1));
 
         assert_eq!(matcher1.process_item(10).unwrap(), Some(20));
@@ -775,8 +785,10 @@ mod tests {
             Ok(ExtractorAction::Extract(state.current_item * 3))
         });
 
-        let mut settings2 = ElementSettings::default();
-        settings2.extractor_id = Some(2);
+        let settings2 = ElementSettings {
+            extractor_id: Some(2),
+            ..Default::default()
+        };
         matcher2.add_pattern(PatternElement::exact_with_settings(5, settings2));
 
         assert_eq!(matcher2.process_item(5).unwrap(), Some(15));
@@ -815,8 +827,10 @@ mod tests {
             }
         });
 
-        let mut settings = ElementSettings::default();
-        settings.extractor_id = Some(1);
+        let settings = ElementSettings {
+            extractor_id: Some(1),
+            ..Default::default()
+        };
         matcher.add_pattern(PatternElement::exact_with_settings(42, settings));
 
         assert_eq!(matcher.process_item(42).unwrap(), Some(142));
@@ -917,8 +931,10 @@ mod tests {
             Err(ExtractorError::ProcessingFailed("Test error".to_string()))
         });
 
-        let mut settings = ElementSettings::default();
-        settings.extractor_id = Some(1);
+        let settings = ElementSettings {
+            extractor_id: Some(1),
+            ..Default::default()
+        };
         matcher.add_pattern(PatternElement::exact_with_settings(42, settings));
 
         let result = matcher.process_item(42);
@@ -965,8 +981,10 @@ mod tests {
         matcher.add_pattern(PatternElement::exact(1));
 
         // Second element is optional
-        let mut settings = ElementSettings::default();
-        settings.optional = true;
+        let settings = ElementSettings {
+            optional: true,
+            ..Default::default()
+        };
         matcher.add_pattern(PatternElement::exact_with_settings(2, settings));
 
         // Third element is required
@@ -1054,7 +1072,7 @@ mod tests {
 
         let mut count = 0;
         for i in 0..1000 {
-            if let Some(_) = matcher.process_item(i % 10).unwrap() {
+            if matcher.process_item(i % 10).unwrap().is_some() {
                 count += 1;
             }
         }
