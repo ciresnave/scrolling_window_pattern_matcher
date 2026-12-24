@@ -86,8 +86,10 @@ fn test_optional_elements() {
 
     matcher.add_pattern(PatternElement::exact(1));
 
-    let mut settings = ElementSettings::default();
-    settings.optional = true;
+    let settings = ElementSettings {
+        optional: true,
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(2, settings));
 
     matcher.add_pattern(PatternElement::exact(3));
@@ -113,8 +115,10 @@ fn test_extractors() {
         Ok(ExtractorAction::Extract(state.current_item * 2))
     });
 
-    let mut settings = ElementSettings::default();
-    settings.extractor_id = Some(1);
+    let settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(10, settings));
 
     // Should extract doubled value
@@ -131,13 +135,19 @@ fn test_context_usage() {
     };
     matcher.set_context(context);
 
+    let kept = matcher.context().unwrap();
+    assert_eq!(kept.name, "test_context");
+    assert!(kept.captured_values.is_empty());
+
     // Register an extractor that uses context
     matcher.register_extractor(1, |state| {
         Ok(ExtractorAction::Extract(state.current_item + 100))
     });
 
-    let mut settings = ElementSettings::default();
-    settings.extractor_id = Some(1);
+    let settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(5, settings));
 
     assert_eq!(matcher.process_item(5).unwrap(), Some(105));
@@ -214,8 +224,10 @@ fn test_extractor_restart_action() {
         }
     });
 
-    let mut settings = ElementSettings::default();
-    settings.extractor_id = Some(1);
+    let settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(5, settings));
 
     // Should restart and return None

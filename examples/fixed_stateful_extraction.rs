@@ -68,8 +68,10 @@ fn demo_number_extraction() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 
-    let mut number_settings = ElementSettings::default();
-    number_settings.extractor_id = Some(1);
+    let number_settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
 
     // Pattern to match digits
     matcher.add_pattern(PatternElement::predicate_with_settings(
@@ -114,8 +116,10 @@ fn demo_word_extraction_with_context() -> Result<(), Box<dyn std::error::Error>>
         }
     });
 
-    let mut word_settings = ElementSettings::default();
-    word_settings.extractor_id = Some(2);
+    let word_settings = ElementSettings {
+        extractor_id: Some(2),
+        ..Default::default()
+    };
 
     matcher.add_pattern(PatternElement::predicate_with_settings(
         |c: &char| c.is_ascii_alphabetic(),
@@ -172,22 +176,28 @@ fn demo_complex_extraction() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     // Configure patterns with different extractors
-    let mut small_settings = ElementSettings::default();
-    small_settings.extractor_id = Some(10);
+    let small_settings = ElementSettings {
+        extractor_id: Some(10),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::predicate_with_settings(
         |&x| x >= 1 && x <= 10,
         small_settings,
     ));
 
-    let mut large_settings = ElementSettings::default();
-    large_settings.extractor_id = Some(20);
+    let large_settings = ElementSettings {
+        extractor_id: Some(20),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::predicate_with_settings(
         |&x| x > 100,
         large_settings,
     ));
 
-    let mut reset_settings = ElementSettings::default();
-    reset_settings.extractor_id = Some(30);
+    let reset_settings = ElementSettings {
+        extractor_id: Some(30),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(999, reset_settings));
 
     let test_data = vec![5, 150, 3, 250, 999, 8, 200];

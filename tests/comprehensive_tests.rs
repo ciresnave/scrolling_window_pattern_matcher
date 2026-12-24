@@ -60,8 +60,10 @@ fn test_advanced_extractors_with_state() {
         ))
     });
 
-    let mut settings = ElementSettings::default();
-    settings.extractor_id = Some(1);
+    let settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(5, settings));
 
     // Should extract 5 * 0 = 0 (position starts at 0)
@@ -83,8 +85,10 @@ fn test_extractor_restart_complex() {
         }
     });
 
-    let mut settings = ElementSettings::default();
-    settings.extractor_id = Some(1);
+    let settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
 
     matcher.add_pattern(PatternElement::exact(10));
     matcher.add_pattern(PatternElement::exact_with_settings(99, settings)); // Will restart
@@ -107,13 +111,17 @@ fn test_multiple_optional_elements() {
     matcher.add_pattern(PatternElement::exact(1));
 
     // First optional element
-    let mut settings1 = ElementSettings::default();
-    settings1.optional = true;
+    let settings1 = ElementSettings {
+        optional: true,
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(2, settings1));
 
     // Second optional element
-    let mut settings2 = ElementSettings::default();
-    settings2.optional = true;
+    let settings2 = ElementSettings {
+        optional: true,
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(3, settings2));
 
     matcher.add_pattern(PatternElement::exact(4));
@@ -160,8 +168,10 @@ fn test_extractor_error_handling() {
         }
     });
 
-    let mut settings = ElementSettings::default();
-    settings.extractor_id = Some(1);
+    let settings = ElementSettings {
+        extractor_id: Some(1),
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(42, settings));
 
     // Should return an error when processing 42
@@ -255,12 +265,16 @@ fn test_edge_case_empty_optional_only_pattern() {
     let mut matcher = Matcher::<i32, AdvancedContext>::new(10);
 
     // Pattern with only optional elements
-    let mut settings1 = ElementSettings::default();
-    settings1.optional = true;
+    let settings1 = ElementSettings {
+        optional: true,
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(1, settings1));
 
-    let mut settings2 = ElementSettings::default();
-    settings2.optional = true;
+    let settings2 = ElementSettings {
+        optional: true,
+        ..Default::default()
+    };
     matcher.add_pattern(PatternElement::exact_with_settings(2, settings2));
 
     // When nothing matches optional elements, pattern should not complete
@@ -311,8 +325,11 @@ fn test_context_preservation() {
     // Process an item
     matcher.process_item(42).unwrap();
 
-    // Context should still be accessible (in a real implementation,
-    // you'd have a way to access it, but for this test we just verify
-    // the matcher still works correctly after context operations)
     assert_eq!(matcher.process_item(42).unwrap(), Some(42));
+
+    let kept = matcher.context().unwrap();
+    assert_eq!(kept.name, "preserved");
+    assert!(kept.counters.is_empty());
+    assert_eq!(kept.accumulated_values, [1, 2, 3]);
+    assert_eq!(kept.metadata, "important_data");
 }
