@@ -5,10 +5,7 @@
 use scrolling_window_pattern_matcher::{ElementSettings, ExtractorAction, Matcher, PatternElement};
 
 #[derive(Debug, Clone)]
-struct DemoContext {
-    name: String,
-    processed_count: usize,
-}
+struct DemoContext;
 
 fn main() {
     println!("=== ScrollingWindowPatternMatcher - Unified API Demo ===\n");

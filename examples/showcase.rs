@@ -340,8 +340,12 @@ fn real_world_scenarios() {
     let mut http_matcher = Matcher::<i32, ShowcaseContext>::new(50);
 
     // Pattern: Client error (4xx) followed by server error (5xx)
-    http_matcher.add_pattern(PatternElement::predicate(|&code| code >= 400 && code < 500));
-    http_matcher.add_pattern(PatternElement::predicate(|&code| code >= 500 && code < 600));
+    http_matcher.add_pattern(PatternElement::predicate(|&code| {
+        (400..500).contains(&code)
+    }));
+    http_matcher.add_pattern(PatternElement::predicate(|&code| {
+        (500..600).contains(&code)
+    }));
 
     let status_codes = vec![200, 404, 500, 403, 502, 200, 401, 503];
     println!("   Status codes: {:?}", status_codes);

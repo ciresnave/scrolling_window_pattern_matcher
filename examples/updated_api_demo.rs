@@ -199,7 +199,7 @@ fn demo_data_processing() -> Result<(), Box<dyn std::error::Error>> {
     // Pattern: detect anomalies (values outside normal range)
     sensor_matcher.register_extractor(100, |state| {
         let value = state.current_item;
-        if value < 10 || value > 90 {
+        if !(10..=90).contains(&value) {
             println!(
                 "   🚨 ANOMALY detected: {} at position {}",
                 value, state.position
@@ -215,7 +215,7 @@ fn demo_data_processing() -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     sensor_matcher.add_pattern(PatternElement::predicate_with_settings(
-        |&x| x < 10 || x > 90,
+        |&x| !(10..=90).contains(&x),
         anomaly_settings,
     ));
 

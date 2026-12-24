@@ -3,9 +3,7 @@
 //! This example demonstrates stateful data extraction using the unified Matcher API
 //! with context management and extractor functions for accumulating extracted data.
 
-use scrolling_window_pattern_matcher::{
-    ElementSettings, ExtractorAction, ExtractorError, Matcher, PatternElement,
-};
+use scrolling_window_pattern_matcher::{ElementSettings, ExtractorAction, Matcher, PatternElement};
 use std::collections::HashMap;
 
 /// Example context that accumulates extracted data
@@ -19,9 +17,6 @@ struct ExtractionContext {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== 🚀 UNIFIED: Stateful Extraction with Context Management ===\n");
-
-    // Create our extraction context
-    let context = ExtractionContext::default();
 
     // Demo 1: Number extraction from character sequences
     demo_number_extraction()?;
@@ -134,7 +129,13 @@ fn demo_word_extraction_with_context() -> Result<(), Box<dyn std::error::Error>>
 
     // Access context data (in real implementation, context would be mutable)
     if let Some(context) = matcher.context() {
-        println!("   Context metadata: {:?}", context.metadata);
+        println!(
+            "   Context: {} numbers, {} strings, {} extractions, metadata {:?}",
+            context.numbers.len(),
+            context.strings.len(),
+            context.extraction_count,
+            context.metadata
+        );
     }
 
     println!("   ✓ Word extraction with context completed\n");
@@ -181,7 +182,7 @@ fn demo_complex_extraction() -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     matcher.add_pattern(PatternElement::predicate_with_settings(
-        |&x| x >= 1 && x <= 10,
+        |&x| (1..=10).contains(&x),
         small_settings,
     ));
 
