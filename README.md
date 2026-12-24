@@ -27,6 +27,11 @@ assert_eq!(matcher.process_item(15)?, Some(15)); // complete: returns the last i
 The item type `T` must be `Clone + PartialEq + PartialOrd + Debug`. The context type
 must be `Clone + Debug`.
 
+A pattern element is a `PatternElement<T, Context>`. `exact`, `predicate` and `range` each
+have a `_with_settings` form that takes an `ElementSettings<Context>` as the last argument.
+`predicate` accepts any `'static` `Fn(&T) -> bool`, including a `move` closure. The context is
+set with `set_context(context)` and read with `context()`, which returns `Option<&Context>`.
+
 ## How matching works
 
 - Each call to `process_item` returns `Ok(Some(value))` when a match completes and
@@ -69,7 +74,9 @@ The extractor returns one of:
   elements have not matched.
 - `ExtractorAction::Restart`: discard the partial match.
 
-An `Err` from an extractor comes back as `MatcherError::ExtractorFailed`.
+To fail, return `ExtractorError::ProcessingFailed(String)` or
+`ExtractorError::InvalidConfiguration(String)`. It comes back as
+`MatcherError::ExtractorFailed(error)`, holding that `ExtractorError`.
 
 The `MatchState` it receives holds `current_item` (a clone of the item, a `T`), `position` (the index of the element
 the matcher was waiting for when the item arrived) and `total_processed` (items seen,
