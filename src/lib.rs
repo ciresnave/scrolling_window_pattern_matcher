@@ -515,7 +515,8 @@ where
                             }
                             ExtractorAction::Restart => {
                                 self.current_position = 0;
-                                self.pending = None;
+                                // A match that was only waiting for optional elements is complete.
+                                self.ready.extend(self.pending.take());
                                 return Ok(());
                             }
                         }

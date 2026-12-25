@@ -273,3 +273,19 @@ fn an_item_that_does_not_match_at_the_start_is_tested_once() {
     assert_eq!(matcher.process_item(1).unwrap(), None);
     assert_eq!(calls.get(), 1);
 }
+
+#[test]
+fn restart_on_an_optional_tail_keeps_the_waiting_match() {
+    let mut matcher = Matcher::<i32, ()>::new(10);
+    matcher.register_extractor(1, |_| Ok(ExtractorAction::Restart));
+    matcher.add_pattern(PatternElement::exact(1));
+    matcher.add_pattern(PatternElement::exact_with_settings(
+        2,
+        settings(Some(1), true),
+    ));
+
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    assert_eq!(matcher.process_item(2).unwrap(), Some(1));
+    assert_eq!(matcher.current_position(), 0);
+    assert_eq!(matcher.finish(), None);
+}

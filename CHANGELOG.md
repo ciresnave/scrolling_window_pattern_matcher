@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** which matches are reported:
   - A match waiting for optional elements is returned by the call whose item does not match
     them.
+  - A `Restart` from an extractor on a trailing optional element keeps the waiting match.
   - An item that ends a partial match is tried once as the start of a new one, so `1, 2` is
     reported in `1, 1, 2`.
 - The README now describes what the library does, including its limits; its examples are

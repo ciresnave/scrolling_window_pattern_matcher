@@ -5,7 +5,7 @@ Audit of 2026-12-24: each run-time sentence in `README.md` needs a test that fai
 - Claims audited: 31; 4 had no test.
 - Sentences removed or folded away as unpinnable: 1.
 - Claims now: 30; tested 30; untested 0.
-- After ROADMAP rows 1 and 2 (matching changed): 34 claims; tested 34; untested 0.
+- After ROADMAP rows 1 and 2 (matching changed): 35 claims; tested 35; untested 0.
 
 ## Known-bad check of the new tests
 
@@ -29,3 +29,4 @@ One hand break at a time (not cargo-mutants): did the named test fail?
 | `element_context_is_not_used` | yes | max_retries, timeout and context used |
 | `a_second_result_from_one_item_is_queued` | yes | no waiting match is kept; `reset` keeps the queue |
 | `an_item_nothing_matches_leaves_an_optional_start_idle` | yes | a mismatch keeps the position |
+| `restart_on_an_optional_tail_keeps_the_waiting_match` | yes | `Restart` drops the waiting match |

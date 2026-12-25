@@ -81,7 +81,8 @@ The extractor returns one of:
   match and returns the item.
 - `ExtractorAction::Extract(value)`: return `value` now and start again, even if later
   elements have not matched.
-- `ExtractorAction::Restart`: discard the partial match.
+- `ExtractorAction::Restart`: discard the partial match. A match that was only waiting for
+  optional elements is returned.
 
 To fail, return `ExtractorError::ProcessingFailed(String)` or
 `ExtractorError::InvalidConfiguration(String)`. It comes back as
