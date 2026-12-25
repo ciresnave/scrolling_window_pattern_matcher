@@ -11,15 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `Matcher::finish` returns a match still waiting for optional elements at the end of input.
 
-### Fixed
-
-- A match followed only by optional elements was lost when the next item did not match
-  them. It is now returned by that call.
-- An item that broke a partial match was not tried as the start of a new one, so `1, 2`
-  was missed in `1, 1, 2`. Both change which matches are reported.
-
 ### Changed
 
+- **Breaking:** which matches are reported:
+  - A match waiting for optional elements is returned by the call whose item does not match
+    them.
+  - An item that ends a partial match is tried once as the start of a new one, so `1, 2` is
+    reported in `1, 1, 2`.
 - The README now describes what the library does, including its limits; its examples are
   compiled and run by `cargo test`.
 - Removed the unused `log` and `env_logger` dependencies and two documents that described
