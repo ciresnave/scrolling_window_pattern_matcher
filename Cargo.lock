@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "scrolling_window_pattern_matcher"
-version = "4.0.0"
+version = "5.0.0"

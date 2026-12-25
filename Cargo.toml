@@ -7,7 +7,7 @@ repository = "https://github.com/ciresnave/scrolling_window_pattern_matcher"
 documentation = "https://docs.rs/scrolling_window_pattern_matcher"
 keywords = ["pattern", "matching", "parsing", "text", "sequence"]
 categories = ["parsing", "text-processing", "algorithms"]
-version = "4.0.0"
+version = "5.0.0"
 edition = "2021"
 rust-version = "1.85"
 
