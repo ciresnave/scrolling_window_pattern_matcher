@@ -3,7 +3,7 @@
 use scrolling_window_pattern_matcher::{
     ElementSettings, ExtractorAction, ExtractorError, Matcher, MatcherError, PatternElement,
 };
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 fn settings(extractor_id: Option<u32>, optional: bool) -> ElementSettings<()> {
@@ -259,4 +259,17 @@ fn element_context_is_not_used() {
     let mut matcher = Matcher::<i32, u8>::new(10);
     matcher.add_pattern(PatternElement::exact_with_settings(1, with_context));
     assert_eq!(matcher.process_item(1).unwrap(), Some(1));
+}
+
+#[test]
+fn an_item_that_does_not_match_at_the_start_is_tested_once() {
+    let calls = Rc::new(Cell::new(0));
+    let counter = Rc::clone(&calls);
+    let mut matcher = Matcher::<i32, ()>::new(10);
+    matcher.add_pattern(PatternElement::predicate(move |_| {
+        counter.set(counter.get() + 1);
+        false
+    }));
+    assert_eq!(matcher.process_item(1).unwrap(), None);
+    assert_eq!(calls.get(), 1);
 }

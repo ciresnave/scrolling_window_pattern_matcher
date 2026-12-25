@@ -1,6 +1,20 @@
 # Mutation record
 
-Tool: cargo-mutants 27.1.0, 2026-12-24. It does not mutate functions named `new`.
+Tool: cargo-mutants 27.1.0, 2026-12-24 and 2026-12-25. It does not mutate functions named `new`.
+
+## At `f9a6a2a`
+
+76 tests (`cargo test -- --list`). 65 mutants: 47 caught, 1 missed, 15 unviable, 2 timeouts
+(300 s limit). Baseline passed.
+
+- Missed: `src/lib.rs:477` `> 0` to `>= 0` in `advance`. An item that fails at the start would be
+  tried twice, which only a predicate that counts its calls can see. The test
+  `an_item_that_does_not_match_at_the_start_is_tested_once` was added after this run. That it
+  catches the mutant is reasoned, not run.
+- Timeouts, unconfirmed: `src/lib.rs:543` `+=` to `*=` and `src/lib.rs:547` delete `!`, both in
+  `advance`. By reading the code, each makes the matching loop never end (reasoned, not proven).
+
+## Earlier runs
 
 - Commit `851fbf6`: 70 tests (`cargo test -- --list`); 58 mutants listed by cargo-mutants.
   Baseline passed. 39 caught, 4 missed, 14 unviable, 1 timeout.
