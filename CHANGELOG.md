@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.0.0] - 2026-12-25 (allocated by pm-assist; BREAKING: changes which matches are reported)
 
+3.0.1 returned no match in three cases: a match followed by optional elements, a match starting at an item that broke a partial match, and a restart on a trailing optional element while a complete match was waiting.
+
 ### Added
 
 - `Matcher::finish` returns a match still waiting for optional elements at the end of input.
