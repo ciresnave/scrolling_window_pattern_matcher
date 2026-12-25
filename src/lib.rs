@@ -72,6 +72,7 @@ struct ReadmeDoctests;
 
 use std::collections::{HashMap, VecDeque};
 use std::fmt;
+use std::rc::Rc;
 
 pub type ExtractorId = u32;
 
@@ -217,7 +218,7 @@ where
     },
     /// Matches using a custom function.
     Predicate {
-        function: Box<dyn Fn(&T) -> bool>,
+        function: Rc<dyn Fn(&T) -> bool>,
         settings: Option<ElementSettings<Context>>,
     },
     /// Matches a range of values.
@@ -239,13 +240,11 @@ where
                 value: value.clone(),
                 settings: settings.clone(),
             },
-            PatternElement::Predicate { settings, .. } => {
-                // Note: Functions cannot be cloned, so we create a dummy predicate
-                PatternElement::Predicate {
-                    function: Box::new(|_| false),
-                    settings: settings.clone(),
-                }
-            }
+            // The clone calls the same function.
+            PatternElement::Predicate { function, settings } => PatternElement::Predicate {
+                function: Rc::clone(function),
+                settings: settings.clone(),
+            },
             PatternElement::Range { min, max, settings } => PatternElement::Range {
                 min: min.clone(),
                 max: max.clone(),
@@ -341,7 +340,7 @@ where
         F: Fn(&T) -> bool + 'static,
     {
         PatternElement::Predicate {
-            function: Box::new(function),
+            function: Rc::new(function),
             settings: None,
         }
     }
@@ -352,7 +351,7 @@ where
         F: Fn(&T) -> bool + 'static,
     {
         PatternElement::Predicate {
-            function: Box::new(function),
+            function: Rc::new(function),
             settings: Some(settings),
         }
     }

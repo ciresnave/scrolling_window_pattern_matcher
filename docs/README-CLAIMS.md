@@ -22,7 +22,7 @@ One hand break at a time (not cargo-mutants): did the named test fail?
 | `window_size_does_not_limit_a_match` | yes | window_size limits the match |
 | `retries_and_timeout_are_not_used` | yes | max_retries, timeout and context used |
 | `optional_tail_match_is_returned_late_and_by_finish` | yes | no waiting match is kept |
-| `cloned_predicate_never_matches` | yes | cloned predicate matches |
+| `a_cloned_predicate_calls_the_same_function` | not yet run | clone given a function that returns false |
 | `errors_elements_and_matcher_have_readable_output` | yes | Range display changed |
 | `continue_on_the_last_element_returns_the_item` | yes | Continue does not complete |
 | `restart_discards_the_partial_match` | yes | Restart keeps the position |
