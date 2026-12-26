@@ -13,7 +13,7 @@ scrolling_window_pattern_matcher = "4"
 use scrolling_window_pattern_matcher::{Matcher, PatternElement};
 
 // The second type parameter is the context type; use `()` if you need none.
-let mut matcher = Matcher::<i32, ()>::new(10);
+let mut matcher = Matcher::<i32, ()>::new();
 matcher.add_pattern(PatternElement::exact(1));
 matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));
 matcher.add_pattern(PatternElement::range(10, 20)); // inclusive at both ends
@@ -30,8 +30,8 @@ Every type named here is imported from the crate root. `MatcherError` and
 The item type `T` must be `Clone + PartialEq + PartialOrd + Debug`. The context type
 must be `Clone + Debug`.
 
-A pattern element is a `PatternElement<T, Context>`. `exact`, `predicate` and `range` each
-have a `_with_settings` form that takes an `ElementSettings<Context>` as the last argument.
+A pattern element is a `PatternElement<T>`. `exact`, `predicate` and `range` each
+have a `_with_settings` form that takes an `ElementSettings` as the last argument.
 `predicate` accepts any `'static` `Fn(&T) -> bool`, including a `move` closure. The context is
 set with `set_context(context)` and read with `context()`, which returns `Option<&Context>`.
 
@@ -55,7 +55,7 @@ set with `set_context(context)` and read with `context()`, which returns `Option
 ```rust
 use scrolling_window_pattern_matcher::{ElementSettings, Matcher, PatternElement};
 
-let mut matcher = Matcher::<i32, ()>::new(10);
+let mut matcher = Matcher::<i32, ()>::new();
 let mut optional = ElementSettings::default();
 optional.optional = true;
 matcher.add_pattern(PatternElement::exact(1));
@@ -97,7 +97,7 @@ use scrolling_window_pattern_matcher::{
     ElementSettings, ExtractorAction, Matcher, PatternElement,
 };
 
-let mut matcher = Matcher::<i32, ()>::new(10);
+let mut matcher = Matcher::<i32, ()>::new();
 matcher.register_extractor(1, |state| Ok(ExtractorAction::Extract(state.current_item * 2)));
 
 let mut settings = ElementSettings::default();
@@ -114,15 +114,13 @@ assert_eq!(matcher.process_item(5)?, Some(10));
 elements, extractors and context are kept. `current_position()`, `total_processed()`,
 `pattern_count()`, `patterns()` and `is_matching()` report the current state.
 
-`patterns()` returns `&[PatternElement<T, Context>]`.
-`Matcher::with_patterns(elements, window_size)` takes a `Vec` of elements and returns the
+`patterns()` returns `&[PatternElement<T>]`.
+`Matcher::with_patterns(elements)` takes a `Vec` of elements and returns the
 matcher, and
-`Matcher::default()` is an empty matcher with a window size of 10.
+`Matcher::default()` is an empty matcher, the same as `Matcher::new()`.
 
 ## Limits of this version
 
-- `window_size` is stored and returned, but does not limit anything.
-- `ElementSettings::max_retries`, `timeout_ms` and `context` are stored but not used.
 - The matcher's context (`set_context` / `context`) is stored for you; extractors do not
   receive it.
 

@@ -42,7 +42,7 @@ fn main() {
 }
 
 fn simple_exact_matching() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
     matcher.add_pattern(PatternElement::exact(42));
 
     let test_items = vec![1, 42, 3, 42, 5];
@@ -57,7 +57,7 @@ fn simple_exact_matching() {
 }
 
 fn predicate_matching() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
     matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));
 
     let test_items = vec![1, 2, 3, 4, 5, 6];
@@ -73,7 +73,7 @@ fn predicate_matching() {
 }
 
 fn range_matching() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
     matcher.add_pattern(PatternElement::range(10, 20));
 
     let test_items = vec![5, 15, 25, 12, 8];
@@ -89,7 +89,7 @@ fn range_matching() {
 }
 
 fn sequence_patterns() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
 
     // Pattern: 1 followed by 2 followed by 3
     matcher.add_pattern(PatternElement::exact(1));
@@ -109,7 +109,7 @@ fn sequence_patterns() {
 }
 
 fn optional_elements() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
 
     // Pattern: 1, optionally 2, then 3
     matcher.add_pattern(PatternElement::exact(1));
@@ -147,7 +147,7 @@ fn optional_elements() {
 }
 
 fn data_extractors() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
 
     // Register an extractor that doubles the value
     matcher.register_extractor(1, |state| {
@@ -168,7 +168,7 @@ fn data_extractors() {
 }
 
 fn stream_processing() {
-    let mut matcher = Matcher::<i32, DemoContext>::new(10);
+    let mut matcher = Matcher::<i32, DemoContext>::new();
 
     // Pattern: any even number followed by any odd number
     matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));

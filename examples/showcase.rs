@@ -55,7 +55,7 @@ fn basic_pattern_elements() {
 
     // Exact value matching
     println!("1. Exact Value Matching:");
-    let mut matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher = Matcher::<i32, ShowcaseContext>::new();
     matcher.add_pattern(PatternElement::exact(42));
 
     for value in [10, 42, 30, 42] {
@@ -66,7 +66,7 @@ fn basic_pattern_elements() {
 
     // Predicate matching
     println!("\n2. Predicate Matching (numbers > 50):");
-    let mut matcher2 = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher2 = Matcher::<i32, ShowcaseContext>::new();
     matcher2.add_pattern(PatternElement::predicate(|x| *x > 50));
 
     for value in [30, 60, 40, 75] {
@@ -77,7 +77,7 @@ fn basic_pattern_elements() {
 
     // Range matching
     println!("\n3. Range Matching [10, 20]:");
-    let mut matcher3 = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher3 = Matcher::<i32, ShowcaseContext>::new();
     matcher3.add_pattern(PatternElement::range(10, 20));
 
     for value in [5, 15, 25, 18] {
@@ -96,7 +96,7 @@ fn advanced_combinations() {
     println!("1. Complex Sequence Pattern:");
     println!("   Pattern: even → range[10,30] → multiple of 5");
 
-    let mut matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher = Matcher::<i32, ShowcaseContext>::new();
     matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));
     matcher.add_pattern(PatternElement::range(10, 30));
     matcher.add_pattern(PatternElement::predicate(|x| *x % 5 == 0));
@@ -112,7 +112,7 @@ fn advanced_combinations() {
 
     // String pattern matching
     println!("\n2. String Pattern Matching:");
-    let mut string_matcher = Matcher::<String, ShowcaseContext>::new(20);
+    let mut string_matcher = Matcher::<String, ShowcaseContext>::new();
     string_matcher.add_pattern(PatternElement::predicate(|s: &String| {
         s.starts_with("test")
     }));
@@ -141,7 +141,7 @@ fn extractor_demonstrations() {
 
     // Extract action: simple transformation
     println!("1. Transform Extractor (square values):");
-    let mut matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher = Matcher::<i32, ShowcaseContext>::new();
 
     matcher.register_extractor(1, |state| {
         Ok(ExtractorAction::Extract(
@@ -161,7 +161,7 @@ fn extractor_demonstrations() {
 
     // Continue action: conditional processing
     println!("\n2. Conditional Extractor:");
-    let mut matcher2 = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher2 = Matcher::<i32, ShowcaseContext>::new();
 
     matcher2.register_extractor(2, |state| {
         if state.current_item > 10 {
@@ -183,7 +183,7 @@ fn extractor_demonstrations() {
 
     // Restart action: pattern reset
     println!("\n3. Restart Extractor:");
-    let mut matcher3 = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher3 = Matcher::<i32, ShowcaseContext>::new();
 
     matcher3.register_extractor(3, |state| {
         if state.current_item == 99 {
@@ -212,7 +212,7 @@ fn optional_elements_showcase() {
     println!("-----------------------------");
 
     println!("1. Single Optional Element:");
-    let mut matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher = Matcher::<i32, ShowcaseContext>::new();
 
     matcher.add_pattern(PatternElement::exact(1));
 
@@ -245,7 +245,7 @@ fn optional_elements_showcase() {
     }
 
     println!("\n2. Multiple Optional Elements:");
-    let mut matcher2 = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher2 = Matcher::<i32, ShowcaseContext>::new();
 
     matcher2.add_pattern(PatternElement::exact(10));
 
@@ -289,7 +289,7 @@ fn context_processing() {
     println!("🗃️ Context and Stateful Processing");
     println!("----------------------------------");
 
-    let mut matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher = Matcher::<i32, ShowcaseContext>::new();
 
     let context = ShowcaseContext {
         name: "context_demo".to_string(),
@@ -337,7 +337,7 @@ fn real_world_scenarios() {
 
     // HTTP status code analysis
     println!("1. HTTP Status Code Analysis:");
-    let mut http_matcher = Matcher::<i32, ShowcaseContext>::new(50);
+    let mut http_matcher = Matcher::<i32, ShowcaseContext>::new();
 
     // Pattern: Client error (4xx) followed by server error (5xx)
     http_matcher.add_pattern(PatternElement::predicate(|&code| {
@@ -360,7 +360,7 @@ fn real_world_scenarios() {
 
     // Network port scanning detection
     println!("\n2. Network Port Scanning Detection:");
-    let mut port_matcher = Matcher::<i32, ShowcaseContext>::new(50);
+    let mut port_matcher = Matcher::<i32, ShowcaseContext>::new();
 
     port_matcher.register_extractor(20, |state| {
         println!(
@@ -390,7 +390,7 @@ fn real_world_scenarios() {
 
     // Financial transaction pattern
     println!("\n3. Financial Transaction Pattern:");
-    let mut fin_matcher = Matcher::<i32, ShowcaseContext>::new(50);
+    let mut fin_matcher = Matcher::<i32, ShowcaseContext>::new();
 
     // Pattern: Large deposit followed by rapid small withdrawals
     fin_matcher.add_pattern(PatternElement::predicate(|&amount| amount > 10000));
@@ -415,7 +415,7 @@ fn error_handling_examples() {
 
     // Extractor error handling
     println!("1. Extractor Error Handling:");
-    let mut matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut matcher = Matcher::<i32, ShowcaseContext>::new();
 
     matcher.register_extractor(100, |state| {
         if state.current_item == 0 {
@@ -441,7 +441,7 @@ fn error_handling_examples() {
 
     // No patterns error
     println!("\n2. No Patterns Error:");
-    let mut empty_matcher = Matcher::<i32, ShowcaseContext>::new(20);
+    let mut empty_matcher = Matcher::<i32, ShowcaseContext>::new();
 
     match empty_matcher.process_item(42) {
         Ok(_) => println!("   ❌ Expected error but got success"),

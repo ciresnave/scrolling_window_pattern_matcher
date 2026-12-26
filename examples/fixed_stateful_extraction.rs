@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 fn demo_number_extraction() -> Result<(), Box<dyn std::error::Error>> {
     println!("1. Number Extraction Demo:");
 
-    let mut matcher = Matcher::<char, ExtractionContext>::new(50);
+    let mut matcher = Matcher::<char, ExtractionContext>::new();
 
     // Set up context for number extraction
     let context = ExtractionContext::default();
@@ -87,7 +87,7 @@ fn demo_number_extraction() -> Result<(), Box<dyn std::error::Error>> {
 fn demo_word_extraction_with_context() -> Result<(), Box<dyn std::error::Error>> {
     println!("2. Word Extraction with Context:");
 
-    let mut matcher = Matcher::<char, ExtractionContext>::new(50);
+    let mut matcher = Matcher::<char, ExtractionContext>::new();
 
     // Set up context
     let mut context = ExtractionContext::default();
@@ -145,7 +145,7 @@ fn demo_word_extraction_with_context() -> Result<(), Box<dyn std::error::Error>>
 fn demo_complex_extraction() -> Result<(), Box<dyn std::error::Error>> {
     println!("3. Complex Pattern Extraction:");
 
-    let mut matcher = Matcher::<i32, ExtractionContext>::new(100);
+    let mut matcher = Matcher::<i32, ExtractionContext>::new();
 
     // Set up complex context
     let mut context = ExtractionContext::default();

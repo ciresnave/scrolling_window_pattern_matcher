@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Breaking
+
+- Removed `window_size` (the argument of `Matcher::new` and `with_patterns`, and `window_size()` and
+  `set_window_size()`), `ElementSettings::max_retries`, `timeout_ms` and `context`; in 6.0.0 the
+  rustdoc described them as working and matching did not use them (the README said so).
+- Removed `MatcherError::InvalidPattern`.
+- Removed the context type parameter of `ElementSettings` and `PatternElement`. `Matcher` keeps its
+  own, with `set_context` and `context()`.
+
 ## [6.0.0] - 2026-12-26 (allocated by pm-assist; BREAKING: post-1.0 major bump)
 
 ### Changed

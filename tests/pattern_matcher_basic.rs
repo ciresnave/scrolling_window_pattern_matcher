@@ -13,7 +13,7 @@ struct TestContext {
 
 #[test]
 fn test_exact_value_match() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
     matcher.add_pattern(PatternElement::exact(42));
 
     // Single exact match
@@ -23,7 +23,7 @@ fn test_exact_value_match() {
 
 #[test]
 fn test_predicate_match() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
     matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));
 
     // Should match even numbers
@@ -35,7 +35,7 @@ fn test_predicate_match() {
 
 #[test]
 fn test_range_match() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
     matcher.add_pattern(PatternElement::range(10, 20));
 
     // Should match values in range [10, 20]
@@ -48,7 +48,7 @@ fn test_range_match() {
 
 #[test]
 fn test_sequence_pattern() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
     matcher.add_pattern(PatternElement::exact(1));
     matcher.add_pattern(PatternElement::exact(2));
     matcher.add_pattern(PatternElement::exact(3));
@@ -67,7 +67,7 @@ fn test_sequence_pattern() {
 
 #[test]
 fn test_pattern_mismatch_reset() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
     matcher.add_pattern(PatternElement::exact(1));
     matcher.add_pattern(PatternElement::exact(2));
 
@@ -82,7 +82,7 @@ fn test_pattern_mismatch_reset() {
 
 #[test]
 fn test_optional_elements() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
 
     matcher.add_pattern(PatternElement::exact(1));
 
@@ -108,7 +108,7 @@ fn test_optional_elements() {
 
 #[test]
 fn test_extractors() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
 
     // Register an extractor that doubles the value
     matcher.register_extractor(1, |state| {
@@ -127,7 +127,7 @@ fn test_extractors() {
 
 #[test]
 fn test_context_usage() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
 
     let context = TestContext {
         name: "test_context".to_string(),
@@ -155,7 +155,7 @@ fn test_context_usage() {
 
 #[test]
 fn test_process_multiple_items() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
     matcher.add_pattern(PatternElement::exact(1));
     matcher.add_pattern(PatternElement::exact(2));
 
@@ -168,7 +168,7 @@ fn test_process_multiple_items() {
 
 #[test]
 fn test_string_patterns() {
-    let mut matcher = Matcher::<String, TestContext>::new(10);
+    let mut matcher = Matcher::<String, TestContext>::new();
     matcher.add_pattern(PatternElement::exact("hello".to_string()));
     matcher.add_pattern(PatternElement::exact("world".to_string()));
 
@@ -181,7 +181,7 @@ fn test_string_patterns() {
 
 #[test]
 fn test_complex_mixed_patterns() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
 
     // Pattern: exact(1), even number, range(10-20)
     matcher.add_pattern(PatternElement::exact(1));
@@ -194,17 +194,16 @@ fn test_complex_mixed_patterns() {
 }
 
 #[test]
-fn test_window_size_constructor() {
+fn test_with_patterns_constructor() {
     let patterns = vec![PatternElement::exact(1), PatternElement::exact(2)];
 
-    let matcher = Matcher::<i32, TestContext>::with_patterns(patterns, 20);
-    assert_eq!(matcher.window_size(), 20);
+    let matcher = Matcher::<i32, TestContext>::with_patterns(patterns);
     assert_eq!(matcher.pattern_count(), 2);
 }
 
 #[test]
 fn test_no_patterns_error() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
 
     // Should error when trying to process without any patterns
     let result = matcher.process_item(1);
@@ -213,7 +212,7 @@ fn test_no_patterns_error() {
 
 #[test]
 fn test_extractor_restart_action() {
-    let mut matcher = Matcher::<i32, TestContext>::new(10);
+    let mut matcher = Matcher::<i32, TestContext>::new();
 
     // Register an extractor that restarts on value 5
     matcher.register_extractor(1, |state| {

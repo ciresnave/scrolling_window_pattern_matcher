@@ -28,7 +28,7 @@ fn demo_basic_patterns() -> Result<(), Box<dyn std::error::Error>> {
     println!("1. Basic Pattern Matching:");
 
     // Exact value matching
-    let mut matcher = Matcher::<i32, ()>::new(10);
+    let mut matcher = Matcher::<i32, ()>::new();
     matcher.add_pattern(PatternElement::exact(42));
 
     let data = vec![1, 42, 3, 42, 5];
@@ -39,7 +39,7 @@ fn demo_basic_patterns() -> Result<(), Box<dyn std::error::Error>> {
     println!("   Found {} matches: {:?}", results.len(), results);
 
     // Predicate matching
-    let mut pred_matcher = Matcher::<i32, ()>::new(10);
+    let mut pred_matcher = Matcher::<i32, ()>::new();
     pred_matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));
 
     let data2 = vec![1, 2, 3, 4, 5, 6];
@@ -50,7 +50,7 @@ fn demo_basic_patterns() -> Result<(), Box<dyn std::error::Error>> {
     println!("   Found {} even numbers: {:?}", results2.len(), results2);
 
     // Range matching
-    let mut range_matcher = Matcher::<i32, ()>::new(10);
+    let mut range_matcher = Matcher::<i32, ()>::new();
     range_matcher.add_pattern(PatternElement::range(10, 20));
 
     let data3 = vec![5, 15, 25, 18, 30];
@@ -72,7 +72,7 @@ fn demo_advanced_patterns() -> Result<(), Box<dyn std::error::Error>> {
     println!("2. Advanced Pattern Combinations:");
 
     // Sequence pattern: even → odd → greater than 10
-    let mut seq_matcher = Matcher::<i32, ()>::new(20);
+    let mut seq_matcher = Matcher::<i32, ()>::new();
     seq_matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 0));
     seq_matcher.add_pattern(PatternElement::predicate(|x| *x % 2 == 1));
     seq_matcher.add_pattern(PatternElement::predicate(|x| *x > 10));
@@ -89,7 +89,7 @@ fn demo_advanced_patterns() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // Optional elements pattern
-    let mut opt_matcher = Matcher::<i32, ()>::new(20);
+    let mut opt_matcher = Matcher::<i32, ()>::new();
     opt_matcher.add_pattern(PatternElement::exact(1));
 
     let opt_settings = ElementSettings {
@@ -124,7 +124,7 @@ fn demo_advanced_patterns() -> Result<(), Box<dyn std::error::Error>> {
 fn demo_extractor_processing() -> Result<(), Box<dyn std::error::Error>> {
     println!("3. Extractor Processing:");
 
-    let mut matcher = Matcher::<i32, ()>::new(20);
+    let mut matcher = Matcher::<i32, ()>::new();
 
     // Register data transformation extractor
     matcher.register_extractor(1, |state| {
@@ -159,7 +159,7 @@ fn demo_extractor_processing() -> Result<(), Box<dyn std::error::Error>> {
     println!("   Results: {:?}", results);
 
     // Restart extractor example
-    let mut restart_matcher = Matcher::<i32, ()>::new(20);
+    let mut restart_matcher = Matcher::<i32, ()>::new();
 
     restart_matcher.register_extractor(10, |state| {
         if state.current_item == 99 {
@@ -194,7 +194,7 @@ fn demo_data_processing() -> Result<(), Box<dyn std::error::Error>> {
     println!("4. Real-world Data Processing:");
 
     // Simulating sensor data anomaly detection
-    let mut sensor_matcher = Matcher::<i32, ()>::new(50);
+    let mut sensor_matcher = Matcher::<i32, ()>::new();
 
     // Pattern: detect anomalies (values outside normal range)
     sensor_matcher.register_extractor(100, |state| {
@@ -231,7 +231,7 @@ fn demo_data_processing() -> Result<(), Box<dyn std::error::Error>> {
 
     // Financial transaction monitoring
     println!("\n   Financial Transaction Analysis:");
-    let mut finance_matcher = Matcher::<i32, ()>::new(50);
+    let mut finance_matcher = Matcher::<i32, ()>::new();
 
     // Detect suspicious pattern: large deposit followed by small withdrawals
     finance_matcher.add_pattern(PatternElement::predicate(|&amount| amount > 10000));

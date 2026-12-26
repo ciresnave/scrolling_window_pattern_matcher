@@ -18,7 +18,7 @@ struct AdvancedContext {
 
 #[test]
 fn test_complex_sequence_with_context() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(50);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     let context = AdvancedContext {
         name: "complex_test".to_string(),
@@ -41,7 +41,7 @@ fn test_complex_sequence_with_context() {
 
 #[test]
 fn test_advanced_extractors_with_state() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     let context = AdvancedContext {
         name: "extractor_test".to_string(),
@@ -72,7 +72,7 @@ fn test_advanced_extractors_with_state() {
 
 #[test]
 fn test_extractor_restart_complex() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     // Extractor that restarts pattern on specific values
     matcher.register_extractor(1, |state| {
@@ -106,7 +106,7 @@ fn test_extractor_restart_complex() {
 
 #[test]
 fn test_multiple_optional_elements() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     matcher.add_pattern(PatternElement::exact(1));
 
@@ -155,7 +155,7 @@ fn test_multiple_optional_elements() {
 
 #[test]
 fn test_extractor_error_handling() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     // Extractor that fails on certain values
     matcher.register_extractor(1, |state| {
@@ -187,7 +187,7 @@ fn test_extractor_error_handling() {
 
 #[test]
 fn test_large_pattern_sequence() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(100);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     // Create a longer pattern: [1, even, 3, range(10-15), 5, odd, 7]
     matcher.add_pattern(PatternElement::exact(1));
@@ -210,7 +210,7 @@ fn test_large_pattern_sequence() {
 
 #[test]
 fn test_pattern_reset_after_partial_match() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     matcher.add_pattern(PatternElement::exact(1));
     matcher.add_pattern(PatternElement::exact(2));
@@ -229,7 +229,7 @@ fn test_pattern_reset_after_partial_match() {
 
 #[test]
 fn test_process_items_with_multiple_matches() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     matcher.add_pattern(PatternElement::predicate(|x| *x > 10));
     matcher.add_pattern(PatternElement::predicate(|x| *x < 20));
@@ -244,7 +244,7 @@ fn test_process_items_with_multiple_matches() {
 
 #[test]
 fn test_string_pattern_complex() {
-    let mut matcher = Matcher::<String, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<String, AdvancedContext>::new();
 
     matcher.add_pattern(PatternElement::predicate(|s: &String| {
         s.starts_with("test")
@@ -262,7 +262,7 @@ fn test_string_pattern_complex() {
 
 #[test]
 fn test_edge_case_empty_optional_only_pattern() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(10);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     // Pattern with only optional elements
     let settings1 = ElementSettings {
@@ -288,7 +288,7 @@ fn test_edge_case_empty_optional_only_pattern() {
 
 #[test]
 fn test_performance_stress() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(1000);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     // Simple pattern for performance testing
     matcher.add_pattern(PatternElement::exact(1));
@@ -308,7 +308,7 @@ fn test_performance_stress() {
 
 #[test]
 fn test_context_preservation() {
-    let mut matcher = Matcher::<i32, AdvancedContext>::new(20);
+    let mut matcher = Matcher::<i32, AdvancedContext>::new();
 
     let context = AdvancedContext {
         name: "preserved".to_string(),

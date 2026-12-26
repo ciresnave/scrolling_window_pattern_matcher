@@ -1,7 +1,7 @@
 //! # Scrolling Window Pattern Matcher
 //!
 //! A unified pattern matching library for Rust that processes streaming data
-//! with configurable window sizes and custom data extractors. This library provides a single
+//! with custom data extractors. This library provides a single
 //! `Matcher` type that handles both simple pattern matching and advanced stateful operations
 //! with optional context management.
 //!
@@ -19,8 +19,8 @@
 //! ```rust
 //! use scrolling_window_pattern_matcher::{Matcher, PatternElement};
 //!
-//! // Create a matcher with window size 10
-//! let mut matcher = Matcher::<i32, ()>::new(10);
+//! // Create a matcher
+//! let mut matcher = Matcher::<i32, ()>::new();
 //!
 //! // Add patterns to find sequence 1, 2, 3
 //! matcher.add_pattern(PatternElement::exact(1));
@@ -51,7 +51,7 @@
 //! ```rust
 //! use scrolling_window_pattern_matcher::{Matcher, PatternElement, ElementSettings, ExtractorAction};
 //!
-//! let mut matcher = Matcher::<i32, ()>::new(10);
+//! let mut matcher = Matcher::<i32, ()>::new();
 //!
 //! // Register an extractor that doubles the matched value
 //! matcher.register_extractor(1, |state| {
@@ -73,6 +73,57 @@ struct ReadmeDoctests;
 use std::collections::{HashMap, VecDeque};
 use std::fmt;
 use std::rc::Rc;
+
+/// Names that this crate does not have. The first example is the control: it builds.
+///
+/// ```
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let m = Matcher::<i32, ()>::default();
+/// let _ = m.patterns().first().map(|e| e.settings().optional);
+/// let _ = MatcherError::NoPatterns;
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let _ = Matcher::<i32, ()>::new(10);
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let m = Matcher::<i32, ()>::default();
+/// let _ = m.window_size();
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let mut m = Matcher::<i32, ()>::default();
+/// m.set_window_size(1);
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let m = Matcher::<i32, ()>::default();
+/// let _ = m.patterns().first().map(|e| e.settings().max_retries);
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let m = Matcher::<i32, ()>::default();
+/// let _ = m.patterns().first().map(|e| e.settings().timeout_ms);
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let m = Matcher::<i32, ()>::default();
+/// let _ = m.patterns().first().map(|e| e.settings().context);
+/// ```
+///
+/// ```compile_fail
+/// use scrolling_window_pattern_matcher::{Matcher, MatcherError};
+/// let _ = MatcherError::InvalidPattern(String::new());
+/// ```
+#[cfg(doctest)]
+pub struct Removed;
 
 pub type ExtractorId = u32;
 
@@ -139,8 +190,6 @@ pub type Extractor<T> = Box<dyn Fn(&MatchState<T>) -> Result<ExtractorAction<T>,
 pub enum MatcherError {
     /// No patterns have been configured.
     NoPatterns,
-    /// Pattern configuration is invalid.
-    InvalidPattern(String),
     /// Extractor execution failed.
     ExtractorFailed(ExtractorError),
 }
@@ -149,7 +198,6 @@ impl fmt::Display for MatcherError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             MatcherError::NoPatterns => write!(f, "No patterns configured"),
-            MatcherError::InvalidPattern(msg) => write!(f, "Invalid pattern: {}", msg),
             MatcherError::ExtractorFailed(err) => write!(f, "Extractor failed: {}", err),
         }
     }
@@ -158,81 +206,40 @@ impl fmt::Display for MatcherError {
 impl std::error::Error for MatcherError {}
 
 /// Configuration settings for pattern elements.
-#[derive(Debug)]
-pub struct ElementSettings<Context>
-where
-    Context: Clone + fmt::Debug,
-{
-    /// Maximum number of retries for this element.
-    pub max_retries: usize,
+#[derive(Debug, Clone, Default)]
+pub struct ElementSettings {
     /// Whether this element is optional in the pattern.
     pub optional: bool,
-    /// Custom timeout for this element.
-    pub timeout_ms: Option<u64>,
-    /// Custom context data for this element.
-    pub context: Option<Context>,
     /// Associated extractor ID.
     pub extractor_id: Option<ExtractorId>,
 }
 
-impl<Context> Clone for ElementSettings<Context>
-where
-    Context: Clone + fmt::Debug,
-{
-    fn clone(&self) -> Self {
-        Self {
-            max_retries: self.max_retries,
-            optional: self.optional,
-            timeout_ms: self.timeout_ms,
-            context: self.context.clone(),
-            extractor_id: self.extractor_id,
-        }
-    }
-}
-
-impl<Context> Default for ElementSettings<Context>
-where
-    Context: Clone + fmt::Debug,
-{
-    fn default() -> Self {
-        Self {
-            max_retries: 0,
-            optional: false,
-            timeout_ms: None,
-            context: None,
-            extractor_id: None,
-        }
-    }
-}
-
 /// A pattern element that can match against items of type T.
-pub enum PatternElement<T, Context>
+pub enum PatternElement<T>
 where
     T: Clone + PartialEq + fmt::Debug,
-    Context: Clone + fmt::Debug,
 {
     /// Matches a specific value.
     Exact {
         value: T,
-        settings: Option<ElementSettings<Context>>,
+        settings: Option<ElementSettings>,
     },
     /// Matches using a custom function.
     Predicate {
         function: Rc<dyn Fn(&T) -> bool>,
-        settings: Option<ElementSettings<Context>>,
+        settings: Option<ElementSettings>,
     },
     /// Matches a range of values.
     Range {
         min: T,
         max: T,
-        settings: Option<ElementSettings<Context>>,
+        settings: Option<ElementSettings>,
     },
 }
 
-impl<T, Context> Clone for PatternElement<T, Context>
+impl<T> Clone for PatternElement<T>
 where
     T: Clone + PartialEq + fmt::Debug,
-    Context: Clone + fmt::Debug,
 {
     fn clone(&self) -> Self {
         match self {
@@ -254,10 +261,9 @@ where
     }
 }
 
-impl<T, Context> fmt::Debug for PatternElement<T, Context>
+impl<T> fmt::Debug for PatternElement<T>
 where
     T: Clone + PartialEq + fmt::Debug,
-    Context: Clone + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -281,10 +287,9 @@ where
     }
 }
 
-impl<T, Context> fmt::Display for PatternElement<T, Context>
+impl<T> fmt::Display for PatternElement<T>
 where
     T: Clone + PartialEq + fmt::Debug,
-    Context: Clone + fmt::Debug,
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -295,13 +300,12 @@ where
     }
 }
 
-impl<T, Context> PatternElement<T, Context>
+impl<T> PatternElement<T>
 where
     T: Clone + PartialEq + fmt::Debug + std::cmp::PartialOrd,
-    Context: Clone + fmt::Debug,
 {
     /// Get the settings for this pattern element.
-    pub fn settings(&self) -> ElementSettings<Context> {
+    pub fn settings(&self) -> ElementSettings {
         match self {
             PatternElement::Exact { settings, .. } => settings.clone().unwrap_or_default(),
             PatternElement::Predicate { settings, .. } => settings.clone().unwrap_or_default(),
@@ -327,7 +331,7 @@ where
     }
 
     /// Create a new exact match pattern element with settings.
-    pub fn exact_with_settings(value: T, settings: ElementSettings<Context>) -> Self {
+    pub fn exact_with_settings(value: T, settings: ElementSettings) -> Self {
         PatternElement::Exact {
             value,
             settings: Some(settings),
@@ -346,7 +350,7 @@ where
     }
 
     /// Create a new predicate pattern element with settings.
-    pub fn predicate_with_settings<F>(function: F, settings: ElementSettings<Context>) -> Self
+    pub fn predicate_with_settings<F>(function: F, settings: ElementSettings) -> Self
     where
         F: Fn(&T) -> bool + 'static,
     {
@@ -366,7 +370,7 @@ where
     }
 
     /// Create a new range pattern element with settings.
-    pub fn range_with_settings(min: T, max: T, settings: ElementSettings<Context>) -> Self {
+    pub fn range_with_settings(min: T, max: T, settings: ElementSettings) -> Self {
         PatternElement::Range {
             min,
             max,
@@ -381,10 +385,9 @@ where
     T: Clone + PartialEq + fmt::Debug + std::cmp::PartialOrd,
     Context: Clone + fmt::Debug,
 {
-    patterns: Vec<PatternElement<T, Context>>,
+    patterns: Vec<PatternElement<T>>,
     current_position: usize,
     total_processed: usize,
-    window_size: usize,
     extractors: HashMap<ExtractorId, Extractor<T>>,
     context: Option<Context>,
     /// A match that is complete unless a trailing optional element extends it.
@@ -398,13 +401,12 @@ where
     T: Clone + PartialEq + fmt::Debug + std::cmp::PartialOrd,
     Context: Clone + fmt::Debug,
 {
-    /// Create a new matcher with the specified window size.
-    pub fn new(window_size: usize) -> Self {
+    /// Create a new matcher with no patterns.
+    pub fn new() -> Self {
         Self {
             patterns: Vec::new(),
             current_position: 0,
             total_processed: 0,
-            window_size,
             extractors: HashMap::new(),
             context: None,
             pending: None,
@@ -412,13 +414,12 @@ where
         }
     }
 
-    /// Create a new matcher with patterns and window size.
-    pub fn with_patterns(patterns: Vec<PatternElement<T, Context>>, window_size: usize) -> Self {
+    /// Create a new matcher with patterns.
+    pub fn with_patterns(patterns: Vec<PatternElement<T>>) -> Self {
         Self {
             patterns,
             current_position: 0,
             total_processed: 0,
-            window_size,
             extractors: HashMap::new(),
             context: None,
             pending: None,
@@ -427,7 +428,7 @@ where
     }
 
     /// Add a pattern element to the matcher.
-    pub fn add_pattern(&mut self, pattern: PatternElement<T, Context>) {
+    pub fn add_pattern(&mut self, pattern: PatternElement<T>) {
         self.patterns.push(pattern);
     }
 
@@ -582,23 +583,13 @@ where
         self.total_processed
     }
 
-    /// Get the window size.
-    pub fn window_size(&self) -> usize {
-        self.window_size
-    }
-
-    /// Set the window size.
-    pub fn set_window_size(&mut self, size: usize) {
-        self.window_size = size;
-    }
-
     /// Get the number of patterns.
     pub fn pattern_count(&self) -> usize {
         self.patterns.len()
     }
 
     /// Get a reference to the patterns.
-    pub fn patterns(&self) -> &[PatternElement<T, Context>] {
+    pub fn patterns(&self) -> &[PatternElement<T>] {
         &self.patterns
     }
 
@@ -618,7 +609,6 @@ where
             .field("pattern_count", &self.patterns.len())
             .field("current_position", &self.current_position)
             .field("total_processed", &self.total_processed)
-            .field("window_size", &self.window_size)
             .field("extractor_count", &self.extractors.len())
             .field("has_context", &self.context.is_some())
             .finish()
@@ -631,7 +621,7 @@ where
     Context: Clone + fmt::Debug,
 {
     fn default() -> Self {
-        Self::new(10)
+        Self::new()
     }
 }
 
@@ -663,7 +653,7 @@ mod tests {
 
     #[test]
     fn test_exact_match_simple() {
-        let mut matcher = Matcher::<i32, ()>::new(5);
+        let mut matcher = Matcher::<i32, ()>::new();
         matcher.add_pattern(PatternElement::exact(42));
 
         assert_eq!(matcher.process_item(41).unwrap(), None);
@@ -672,7 +662,7 @@ mod tests {
 
     #[test]
     fn test_exact_match_sequence() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
         matcher.add_pattern(PatternElement::exact(2));
         matcher.add_pattern(PatternElement::exact(3));
@@ -684,11 +674,10 @@ mod tests {
 
     #[test]
     fn test_exact_match_with_settings() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         let settings = ElementSettings {
             optional: false,
-            max_retries: 2,
             ..Default::default()
         };
 
@@ -699,7 +688,7 @@ mod tests {
 
     #[test]
     fn test_predicate_match() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::predicate(|x| *x > 0));
         matcher.add_pattern(PatternElement::predicate(|x| *x < 10));
 
@@ -709,12 +698,9 @@ mod tests {
 
     #[test]
     fn test_predicate_with_settings() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
-        let settings = ElementSettings {
-            timeout_ms: Some(1000),
-            ..Default::default()
-        };
+        let settings = ElementSettings::default();
 
         matcher.add_pattern(PatternElement::predicate_with_settings(
             |x| *x % 2 == 0,
@@ -727,7 +713,7 @@ mod tests {
 
     #[test]
     fn test_range_match() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::range(1, 5));
         matcher.add_pattern(PatternElement::range(6, 10));
 
@@ -737,7 +723,7 @@ mod tests {
 
     #[test]
     fn test_range_with_settings() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         let settings = ElementSettings {
             optional: true,
@@ -754,7 +740,7 @@ mod tests {
 
     #[test]
     fn test_extractor_extract() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         // Register an extractor that doubles large values
         matcher.register_extractor(1, |state| {
@@ -776,7 +762,7 @@ mod tests {
 
     #[test]
     fn test_extractor_continue() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         matcher.register_extractor(1, |_state| Ok(ExtractorAction::Continue));
 
@@ -793,7 +779,7 @@ mod tests {
 
     #[test]
     fn test_extractor_restart() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         matcher.register_extractor(1, |_state| Ok(ExtractorAction::Restart));
 
@@ -811,7 +797,7 @@ mod tests {
     #[test]
     fn test_multiple_extractors() {
         // Test extractor 1: Double the value
-        let mut matcher1 = Matcher::<i32, TestContext>::new(5);
+        let mut matcher1 = Matcher::<i32, TestContext>::new();
         matcher1.register_extractor(1, |state| {
             Ok(ExtractorAction::Extract(state.current_item * 2))
         });
@@ -825,7 +811,7 @@ mod tests {
         assert_eq!(matcher1.process_item(10).unwrap(), Some(20));
 
         // Test extractor 2: Triple the value
-        let mut matcher2 = Matcher::<i32, TestContext>::new(5);
+        let mut matcher2 = Matcher::<i32, TestContext>::new();
         matcher2.register_extractor(2, |state| {
             Ok(ExtractorAction::Extract(state.current_item * 3))
         });
@@ -843,7 +829,7 @@ mod tests {
 
     #[test]
     fn test_context_basic() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         let context = TestContext {
             name: "test".to_string(),
             value: 42,
@@ -857,7 +843,7 @@ mod tests {
 
     #[test]
     fn test_context_with_extractor() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         let context = TestContext::default();
         matcher.set_context(context);
@@ -885,7 +871,7 @@ mod tests {
 
     #[test]
     fn test_reset() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
         matcher.add_pattern(PatternElement::exact(2));
 
@@ -900,11 +886,10 @@ mod tests {
 
     #[test]
     fn test_state_inspection() {
-        let mut matcher = Matcher::<i32, TestContext>::new(10);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
         matcher.add_pattern(PatternElement::exact(2));
 
-        assert_eq!(matcher.window_size(), 10);
         assert_eq!(matcher.pattern_count(), 2);
         assert_eq!(matcher.current_position(), 0);
         assert_eq!(matcher.total_processed(), 0);
@@ -916,20 +901,11 @@ mod tests {
         assert!(matcher.is_matching());
     }
 
-    #[test]
-    fn test_window_size_management() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
-        assert_eq!(matcher.window_size(), 5);
-
-        matcher.set_window_size(20);
-        assert_eq!(matcher.window_size(), 20);
-    }
-
     // === Multiple Item Processing Tests ===
 
     #[test]
     fn test_process_items() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
         matcher.add_pattern(PatternElement::exact(2));
 
@@ -948,10 +924,9 @@ mod tests {
             PatternElement::exact(3),
         ];
 
-        let mut matcher = Matcher::<i32, TestContext>::with_patterns(patterns, 10);
+        let mut matcher = Matcher::<i32, TestContext>::with_patterns(patterns);
 
         assert_eq!(matcher.pattern_count(), 3);
-        assert_eq!(matcher.window_size(), 10);
 
         assert_eq!(matcher.process_item(1).unwrap(), None);
         assert_eq!(matcher.process_item(2).unwrap(), None);
@@ -962,7 +937,7 @@ mod tests {
 
     #[test]
     fn test_no_patterns_error() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         let result = matcher.process_item(42);
         assert!(matches!(result, Err(MatcherError::NoPatterns)));
@@ -970,7 +945,7 @@ mod tests {
 
     #[test]
     fn test_extractor_error() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         matcher.register_extractor(1, |_state| {
             Err(ExtractorError::ProcessingFailed("Test error".to_string()))
@@ -990,7 +965,7 @@ mod tests {
 
     #[test]
     fn test_mixed_pattern_types() {
-        let mut matcher = Matcher::<i32, TestContext>::new(10);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         // Pattern: exact(1), range(5-10), predicate(even)
         matcher.add_pattern(PatternElement::exact(1));
@@ -1004,7 +979,7 @@ mod tests {
 
     #[test]
     fn test_pattern_mismatch_reset() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
         matcher.add_pattern(PatternElement::exact(2));
         matcher.add_pattern(PatternElement::exact(3));
@@ -1020,7 +995,7 @@ mod tests {
 
     #[test]
     fn test_optional_elements() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
 
         // First element is required
         matcher.add_pattern(PatternElement::exact(1));
@@ -1051,7 +1026,7 @@ mod tests {
 
     #[test]
     fn test_single_pattern_element() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(42));
 
         assert_eq!(matcher.process_item(42).unwrap(), Some(42));
@@ -1059,7 +1034,7 @@ mod tests {
 
     #[test]
     fn test_empty_after_reset() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
 
         matcher.process_item(1).unwrap();
@@ -1073,7 +1048,6 @@ mod tests {
     #[test]
     fn test_default_constructor() {
         let matcher = Matcher::<i32, TestContext>::default();
-        assert_eq!(matcher.window_size(), 10);
         assert_eq!(matcher.pattern_count(), 0);
     }
 
@@ -1081,7 +1055,7 @@ mod tests {
 
     #[test]
     fn test_patterns_reference() {
-        let mut matcher = Matcher::<i32, TestContext>::new(5);
+        let mut matcher = Matcher::<i32, TestContext>::new();
         matcher.add_pattern(PatternElement::exact(1));
         matcher.add_pattern(PatternElement::range(5, 10));
 
@@ -1093,7 +1067,7 @@ mod tests {
 
     #[test]
     fn test_string_patterns() {
-        let mut matcher = Matcher::<String, ()>::new(5);
+        let mut matcher = Matcher::<String, ()>::new();
         matcher.add_pattern(PatternElement::exact("hello".to_string()));
         matcher.add_pattern(PatternElement::predicate(|s: &String| s.len() > 3));
 
@@ -1108,7 +1082,7 @@ mod tests {
 
     #[test]
     fn test_large_sequence() {
-        let mut matcher = Matcher::<usize, ()>::new(100);
+        let mut matcher = Matcher::<usize, ()>::new();
 
         // Pattern to find sequence 1, 2, 3
         matcher.add_pattern(PatternElement::exact(1));
