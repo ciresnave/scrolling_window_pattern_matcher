@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Recorded the mutation run at `c8ac60a`; the README dependency line now names version 6.
+- Recorded the mutation run at `c8ac60a`.
+- README: the earlier wording (`scrolling_window_pattern_matcher = "4"`) was incorrect; it now says
+  `scrolling_window_pattern_matcher = "6"`.
 
 ## [6.0.0] - 2026-12-26 (allocated by pm-assist; BREAKING: post-1.0 major bump)
 
