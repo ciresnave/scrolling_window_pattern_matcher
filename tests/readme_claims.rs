@@ -203,10 +203,12 @@ fn a_second_result_from_one_item_is_queued() {
 }
 
 #[test]
-fn cloned_predicate_never_matches() {
-    let element = PatternElement::<i32, ()>::predicate(|_| true);
-    assert!(element.matches(&1).unwrap());
-    assert!(!element.clone().matches(&1).unwrap());
+fn a_cloned_predicate_calls_the_same_function() {
+    let element = PatternElement::<i32, ()>::predicate(|x| *x > 0);
+    let clone = element.clone();
+    drop(element);
+    assert!(clone.matches(&1).unwrap());
+    assert!(!clone.matches(&-1).unwrap());
 }
 
 #[test]

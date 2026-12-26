@@ -125,7 +125,6 @@ matcher, and
 - `ElementSettings::max_retries`, `timeout_ms` and `context` are stored but not used.
 - The matcher's context (`set_context` / `context`) is stored for you; extractors do not
   receive it.
-- Cloning a predicate element gives a predicate that never matches.
 
 ## License
 
