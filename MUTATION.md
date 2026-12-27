@@ -7,7 +7,8 @@ Tool: cargo-mutants 27.1.0, 2026-12-24 and 2026-12-25. It does not mutate functi
 82 tests (`cargo test -- --list`). 61 mutants: 44 caught, 0 missed, 15 unviable, 2 timeouts
 (300 s limit). Baseline passed.
 
-- Timeouts, unconfirmed: `src/lib.rs:544` `+=` to `*=` and `src/lib.rs:548` delete `!`, both in
+- Timeout, unconfirmed (both). Unmutated baseline: 25 s build, 4 s test; limit 300 s, 75 times the
+  baseline test time. They are `src/lib.rs:544` `+=` to `*=` and `src/lib.rs:548` delete `!`, both in
   `advance`. By reading the code, each makes the matching loop never end (reasoned, not proven).
 
 ## At `c8ac60a`
