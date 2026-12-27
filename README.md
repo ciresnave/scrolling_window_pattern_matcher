@@ -4,7 +4,7 @@ Match a sequence of pattern elements against items that arrive one at a time.
 
 ```toml
 [dependencies]
-scrolling_window_pattern_matcher = "4"
+scrolling_window_pattern_matcher = "6"
 ```
 
 ## Quick start
