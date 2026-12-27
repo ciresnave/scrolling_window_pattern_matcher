@@ -2,6 +2,22 @@
 
 Tool: cargo-mutants 27.1.0, 2026-12-24 and 2026-12-25. It does not mutate functions named `new`.
 
+## At `f27e9a1`
+
+82 tests (`cargo test -- --list`). 61 mutants: 44 caught, 0 missed, 15 unviable, 2 timeouts
+(300 s limit). Baseline passed.
+
+- Timeouts, unconfirmed: `src/lib.rs:544` `+=` to `*=` and `src/lib.rs:548` delete `!`, both in
+  `advance`. By reading the code, each makes the matching loop never end (reasoned, not proven).
+
+## At `c8ac60a`
+
+2026-12-26. 78 tests (`cargo test -- --list`). 65 mutants: 48 caught, 0 missed, 15 unviable,
+2 timeouts (300 s limit). Baseline passed.
+
+- Timeouts: `src/lib.rs:543` `+=` to `*=` and `src/lib.rs:547` delete `!`, both in `advance`. By
+  reading the code, each makes the matching loop never end (reasoned, not proven).
+
 ## At `f9a6a2a`
 
 76 tests (`cargo test -- --list`). 65 mutants: 47 caught, 1 missed, 15 unviable, 2 timeouts
