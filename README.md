@@ -47,8 +47,8 @@ set with `set_context(context)` and read with `context()`, which returns `Option
   item is then tried against the next element.
 - When only optional elements remain, the match waits for them. If an item matches none of
   them, that call returns the waiting match (its last matched item), and the item is tried
-  as the start of a new match. At the end of the input, call `finish()` until it returns
-  `None` to collect a match that is still waiting.
+  as the start of a new match. At the end of the input, call `finish()`, which returns an
+  `Option<T>`, until it returns `None`, to collect a match that is still waiting.
 - One call returns at most one value. If an item produces a second one, a later call to
   `process_item` or `finish` returns it; `process_items` returns all of them.
 
@@ -123,6 +123,31 @@ matcher, and
 
 - The matcher's context (`set_context` / `context`) is stored for you; extractors do not
   receive it.
+- A matcher follows one partial match at a time. For a pattern with no optional elements, to
+  look for a match at every starting position, give a new matcher each run of
+  `pattern_count()` items:
+
+```rust
+use scrolling_window_pattern_matcher::{Matcher, PatternElement};
+
+fn new_matcher() -> Matcher<i32, ()> {
+    let mut matcher = Matcher::new();
+    for value in [1, 1, 2] {
+        matcher.add_pattern(PatternElement::exact(value));
+    }
+    matcher
+}
+
+let items = [1, 1, 1, 2];
+let mut starts = Vec::new();
+for (start, run) in items.windows(new_matcher().pattern_count()).enumerate() {
+    if !new_matcher().process_items(run.to_vec())?.is_empty() {
+        starts.push(start);
+    }
+}
+assert_eq!(starts, vec![1]);
+# Ok::<(), scrolling_window_pattern_matcher::MatcherError>(())
+```
 
 ## License
 
