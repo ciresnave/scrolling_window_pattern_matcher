@@ -255,3 +255,17 @@ fn restart_on_an_optional_tail_keeps_the_waiting_match() {
     assert_eq!(matcher.current_position(), 0);
     assert_eq!(matcher.finish(), None);
 }
+
+#[test]
+fn a_new_matcher_for_each_run_of_items_finds_every_start() {
+    let pattern = || {
+        Matcher::<i32, ()>::with_patterns(vec![PatternElement::exact(1), PatternElement::exact(1)])
+    };
+    let mut starts = Vec::new();
+    for (start, run) in [1, 1, 1].windows(pattern().pattern_count()).enumerate() {
+        if !pattern().process_items(run.to_vec()).unwrap().is_empty() {
+            starts.push(start);
+        }
+    }
+    assert_eq!(starts, vec![0, 1]);
+}
